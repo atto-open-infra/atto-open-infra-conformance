@@ -7,5 +7,11 @@ publish = false
 [dev-dependencies]
 tempfile = "3"
 atto-checkpoint = { git = "https://github.com/atto-open-infra/atto-checkpoint.rs.git", rev = "5f36fc4db8bfb0027059003fd221c00078e7e279" }
-atto-storage-sqlite = { git = "https://github.com/atto-open-infra/atto-storage-sqlite.rs.git", rev = "576de29257f2979c85030a8cce05459efca324e9" }
+atto-storage-sqlite = { git = "https://github.com/atto-open-infra/atto-storage-sqlite.rs.git", rev = "b2c8ac356791f141e40685574289efc7fee04658" }
 atto-object-store = { git = "https://github.com/atto-open-infra/atto-object-store.rs.git", rev = "401689d9b568f9afca3654e0006a25e2abb3cc9c" }
+
+atto-fencing = { git = "https://github.com/atto-open-infra/atto-fencing.rs.git", rev = "55b58d00b87c1c7d4d8dbc533c9d530f77ecdd31" }
+atto-migration = { git = "https://github.com/atto-open-infra/atto-migration.rs.git", rev = "3281a491c0de0d1f8811f7285d4254b4ae9b1f40" }
+atto-hibernation = { git = "https://github.com/atto-open-infra/atto-hibernation.rs.git", rev = "1a201ee51ea52e07e15904994117787b043cdcb0" }
+atto-infra-simulation = { git = "https://github.com/atto-open-infra/atto-open-infra-simulation.git", rev = "8c0bd32bd79956f916a7086b342f925e26a3f117" }
+atto-inbox-outbox = { git = "https://github.com/atto-open-infra/atto-inbox-outbox.rs.git", rev = "2dc959b5862d0d6dd98ef26fe7fc4bd194c3a434" }
