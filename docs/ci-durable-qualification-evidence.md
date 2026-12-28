@@ -28,3 +28,7 @@ Logs inspected for first five rows. Integration test uses real HMAC and SQLite w
 No production gate is VERIFIED. Hosted pilot baseline only: public atto-source.mini native stage-0, https://github.com/atto-lang/atto-source.mini/actions/runs/52005939094 (18 tests; 92.15s log span). No Atto-hosted benchmark yet. Maintain strict requirement distinction.
 
 AI-assisted contribution.
+
+## Real QEMU fixture evidence
+
+Initial run https://github.com/atto-open-infra/atto-open-infra-examples/actions/runs/52333324897 failed two unit tests because fixture directory lacked required private permissions. The fix explicitly provisions mode 0700; the boundary was not relaxed. Corrected head e0482d6265113d01233169dca8ac0d1e14dc44de, run https://github.com/atto-open-infra/atto-open-infra-examples/actions/runs/52333589240 passed 2 unit tests and 1 separately invoked real TCG guest boot/timeout fixture (serial marker and unchanged image verified). CI-005 PARTIAL only: TCG executable fixture, not KVM isolation, real compiler job, tenant security or host crash qualification.
