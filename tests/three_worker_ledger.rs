@@ -1,10 +1,54 @@
 //! Three sequential worker processes on a single machine with a shared local
 //! SQLite authority. Controlled process exit simulates loss after cutover.
-use atto_fencing::authority;
 use atto_sqlite_replication::ledger::handoff;
 use atto_storage_sqlite::{cas::SqliteCas, messaging::Receipt, Store};
+use quorum_fencing::authority;
 use std::{env, path::Path, process::Command};
 
+// Test-only signers share the host, with separate durable vote journals.
+fn majority(
+    root: &Path,
+    local: &mut Store,
+    control: &mut SqliteCas,
+    guard: &authority::Guard,
+    destination: &str,
+) {
+    use ed25519_dalek::SigningKey;
+    let keys = [10u8, 20, 30].map(|n| SigningKey::from_bytes(&[n; 32]));
+    let config =
+        atto_consensus::Membership::new([1; 32], keys.each_ref().map(|k| k.verifying_key()))
+            .unwrap();
+    let start = if guard.epoch == 1 { 0 } else { 1 };
+    let owner = handoff::transfer_quorum(
+        local,
+        control,
+        "counter",
+        guard,
+        destination,
+        &config,
+        |p| {
+            let mut votes = Vec::new();
+            for index in [start, start + 1] {
+                let mut journal = SqliteCas::open(root.join(format!("voter-{index}.db"))).unwrap();
+                votes.push(
+                    config
+                        .vote(
+                            &mut journal,
+                            &keys[index],
+                            guard.epoch,
+                            &p.parent,
+                            &p.transition,
+                        )
+                        .unwrap(),
+                );
+            }
+            Ok(votes)
+        },
+    )
+    .unwrap();
+    assert_eq!(owner.owner, destination);
+    assert_eq!(owner.epoch, guard.epoch + 1);
+}
 fn worker(root: &Path, node: &str) {
     let mut authority = SqliteCas::open(root.join("control.db")).unwrap();
     let mut local = Store::open(root.join(format!("{node}.db"))).unwrap();
@@ -18,7 +62,7 @@ fn worker(root: &Path, node: &str) {
         local
             .apply_message("counter", 1, 1, "second", b"in", b"2", b"pending")
             .unwrap();
-        handoff::transfer(&mut local, &mut authority, "counter", &first.guard(), "b").unwrap();
+        majority(root, &mut local, &mut authority, &first.guard(), "b");
         std::process::exit(17);
     }
     let record = authority::read(&authority, "counter").unwrap();
@@ -50,7 +94,7 @@ fn worker(root: &Path, node: &str) {
         .unwrap();
     if node == "b" {
         assert_eq!(receipt, Receipt::Applied(1));
-        handoff::transfer(&mut local, &mut authority, "counter", &record.guard(), "c").unwrap();
+        majority(root, &mut local, &mut authority, &record.guard(), "c");
         std::process::exit(18);
     }
     assert_eq!(receipt, Receipt::Duplicate(1));
