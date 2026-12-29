@@ -16,4 +16,8 @@ atto-hibernation = { git = "https://github.com/atto-open-infra/atto-hibernation.
 atto-infra-simulation = { git = "https://github.com/atto-open-infra/atto-open-infra-simulation.git", rev = "8c0bd32bd79956f916a7086b342f925e26a3f117" }
 atto-inbox-outbox = { git = "https://github.com/atto-open-infra/atto-inbox-outbox.rs.git", rev = "2dc959b5862d0d6dd98ef26fe7fc4bd194c3a434" }
 
-atto-sqlite-replication = { git = "https://github.com/atto-open-infra/atto-sqlite-replication.rs.git", rev = "034d5deff03d0a5fafb7d4ac1a1d4b510b1e2941" }
+atto-sqlite-replication = { git = "https://github.com/atto-open-infra/atto-sqlite-replication.rs.git", rev = "ccdf3c1eb91d7b68e112c35fcfece69e44b5f2b6", features = ["quorum"] }
+
+quorum-fencing = { package = "atto-fencing", git = "https://github.com/atto-open-infra/atto-fencing.rs.git", rev = "503abd0f3f53f48993d4e1487af89aaedece08df", features = ["quorum"] }
+atto-consensus = { git = "https://github.com/atto-open-infra/atto-consensus.rs.git", rev = "57f973659c5a9513b80beca2744053d78d84c464" }
+ed25519-dalek = "2.2"
