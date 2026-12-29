@@ -1,0 +1,1 @@
+{"$message_type":"unused_extern","lint_level":"force-warn","unused_extern_names":["atto_fencing","atto_hibernation","atto_inbox_outbox","atto_infra_simulation","atto_migration"]}
